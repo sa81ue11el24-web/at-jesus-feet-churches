@@ -1,3 +1,4 @@
+// fund-gateway deploy 2027-01-01
 // fund-gateway — نقطة تشغيل Supabase Edge Function
 // تصل منطق handler.ts بقاعدة البيانات بمفتاح الخادم (service_role) الذي
 // يبقى داخل الخادم ولا يصل إلى أي جهاز أو صفحة. تُنشر مع إيقاف التحقق
