@@ -803,18 +803,28 @@ export function createHandler(deps: GatewayDeps) {
           return json(req, 200, { ok: true, revision: saved.revision, updatedAt: saved.updatedAt });
         }
         case "founder-issue-temp-code":
+        case "pastor-issue-member-temp-code":
         case "create-invite": {
-          // إصدار أي رمز للمؤسس وحده حرفيًا. الراعي لا يصدر رمزًا لعضو ولا
-          // لراعٍ ولا لكنيسة ثانية؛ يطلب من المؤسس، والمؤسس يصدره باسمه.
+          // المؤسس يصدر للراعي فقط. الراعي يصدر لأعضاء كنيسته هو فقط،
+          // باسم كنيسته ورابطها، ولا يقدر إعطاء التطبيق لكنيسة أخرى.
           const auth = await requireSession(req, body, action);
           if (auth instanceof Response) return auth;
-          if (auth.account.role !== "founder") {
-            return fail(req, 403, "founder-only", MSG.founderOnlyCode);
+          const pastorIssuing = action === "pastor-issue-member-temp-code";
+          if (pastorIssuing ? auth.account.role !== "pastor"
+                            : auth.account.role !== "founder") {
+            return fail(req, 403, "forbidden", pastorIssuing
+              ? "إصدار رمز العضو لراعي كنيسته فقط."
+              : MSG.founderOnlyCode);
           }
-          const church = await deps.db.getChurch(str(body.churchId));
+          const church = await deps.db.getChurch(
+            pastorIssuing ? String(auth.account.churchId || "") : str(body.churchId));
           if (!church) return fail(req, 404, "church-not-found", MSG.churchNotFound);
           if (!church.active) return fail(req, 403, "church-inactive", MSG.churchInactive);
-          const role = str(body.role) || "pastor";
+          const role = pastorIssuing ? "member" : (str(body.role) || "pastor");
+          if (!pastorIssuing && role !== "pastor") {
+            return fail(req, 403, "founder-pastor-only",
+              "المؤسس يصدر الرمز للراعي فقط؛ أعضاء الكنيسة يصدر لهم راعيهم.");
+          }
           let code = "", displayName = "";
           if (role === "pastor") {
             code = church.pastorCode; displayName = church.pastorName;
