@@ -5,7 +5,7 @@
    وعند بناء APK يختم build.sh الرقمين في النسخة المغلّفة. */
 window.AJF_CONFIG = {
   apiBase: 'https://dgbguujgomwswydljypd.supabase.co/functions/v1/ajf-churches-gateway',
-  appVersionCode: 1,
-  appVersionName: '1',
+  appVersionCode: 3,
+  appVersionName: '3',
   versionUrl: 'version.json'
 };
