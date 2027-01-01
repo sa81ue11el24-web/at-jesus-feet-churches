@@ -2,3 +2,5 @@ project_id = "ajf-churches"
 
 [functions.ajf-churches-gateway]
 verify_jwt = false
+
+# deploy trigger 2027-01-01
