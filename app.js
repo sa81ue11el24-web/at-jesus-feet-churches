@@ -52,7 +52,10 @@ function appUpdatePanelHTML(){
 }
 function setAppUpdateState(patch){
  appUpdateState=Object.assign({},appUpdateState,patch);
- if(typeof render==='function'&&document.getElementById('app'))render(true);
+ // تحديث لوحة الفحص فقط، بلا إعادة رسم الشاشة حتى لا تُمحى الرموز المكتوبة
+ const panel=document.querySelector('.appUpdatePanel');
+ if(panel){const tmp=document.createElement('div');tmp.innerHTML=appUpdatePanelHTML();panel.replaceWith(tmp.firstElementChild);bindAppUpdate();}
+ else if(typeof render==='function'&&document.getElementById('app'))render(true);
 }
 function appUpdateCheckedTime(){
  try{return new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}
@@ -1535,8 +1538,8 @@ function mustSetPinHTML(){
  return `<div class="auth">${authHeaderHTML()}
  <h2>عيّن رمزك الشخصي بنفسك</h2>
  <p class="note">أهلًا ${esc(acc.displayName||'')}. دخلت بالرمز المؤقت من المؤسس، وقبل أي بيانات يجب أن تعيّن رمزك الشخصي بنفسك الآن. بعد الحفظ يموت الرمز المؤقت ولن يعمل ثانية، وتدخل من الآن برقم تعريفك ${esc(acc.code||'')} ورمزك الشخصي فقط.</p>
- <label>رمزك الشخصي الجديد (8 خانات على الأقل)<input id="mustPin" type="password" maxlength="64" autocomplete="new-password"></label>
- <label>اكتب الرمز نفسه مرة ثانية<input id="mustPin2" type="password" maxlength="64" autocomplete="new-password"></label>
+ <label>رمزك الشخصي الجديد (8 خانات على الأقل)<input id="mustPin" type="password" maxlength="64" autocomplete="off"></label>
+ <label>اكتب الرمز نفسه مرة ثانية<input id="mustPin2" type="password" maxlength="64" autocomplete="off"></label>
  <p class="err" id="authErr" role="alert">${esc(authError)}</p>
  <button class="primary" id="mustPinBtn">حفظ رمزي الشخصي وفتح التطبيق</button>
  <button class="danger small" id="mustPinLogoutBtn">تسجيل الخروج</button></div>`;
@@ -1570,15 +1573,15 @@ function backupHTML(prefix){
  const report=restoreReport&&restoreReport.prefix===prefix?restoreReport:null;
  return `<div class="card backupCard"><h3>نسخة احتياطية كاملة</h3>
  <p class="note">ملف النسخة الاحتياطية مع كلمة سرّه مفتاح طوارئ كامل لبيانات التطبيق كلها، فاحفظهما منفصلين وبعيدًا عن بعضهما. هذا استثناء مقصود للطوارئ عن عزل المؤسس اليومي عن بيانات الكنائس؛ لا يُستعمل إلا عند تسجيل الخروج أو وجود ثغرة.</p>
- ${isFounderScreen?`<label>كلمة سر ملف النسخة الاحتياطية (8 خانات على الأقل، لا تُحفظ)<input id="fBackupPass" type="password" maxlength="100" autocomplete="new-password"></label>
- <label>تأكيد كلمة سر الملف<input id="fBackupPass2" type="password" maxlength="100" autocomplete="new-password"></label>
+ ${isFounderScreen?`<label>كلمة سر ملف النسخة الاحتياطية (8 خانات على الأقل، لا تُحفظ)<input id="fBackupPass" type="password" maxlength="100" autocomplete="off"></label>
+ <label>تأكيد كلمة سر الملف<input id="fBackupPass2" type="password" maxlength="100" autocomplete="off"></label>
  <p class="err" id="fBackupErr" role="alert"></p>
  <button class="primary" id="backupExportBtn">تنزيل نسخة احتياطية كاملة مشفّرة</button>
  <p class="note">يضم الملف سجل المؤسس وبيانات الكنائس كاملة مع التاريخ وبصمة «${versionStamp()}»، ويُشفَّر على جهازك فقط AES-GCM بمفتاح PBKDF2 من كلمة السر التي تختارها الآن.</p>`:''}
  <h3>استعادة من ملف</h3>
  ${isFounderScreen?'':'<p class="note">الاستعادة تتم من شاشة المؤسس بعد دخوله، بتأكيد صريح وتقرير لكل كنيسة.</p>'}
  <label>ملف النسخة الاحتياطية<input id="${prefix}RestoreFile" type="file" accept=".json,application/json"></label>
- <label>كلمة سر الملف<input id="${prefix}RestorePass" type="password" maxlength="100" autocomplete="current-password"></label>
+ <label>كلمة سر الملف<input id="${prefix}RestorePass" type="password" maxlength="100" autocomplete="off"></label>
  <p class="err" id="${prefix}RestoreErr" role="alert"></p>
  <button class="primary" id="${prefix}RestoreCheckBtn">فحص الملف وفك تشفيره</button>
  ${state?`<div class="restoreSummary"><b>ملخص النسخة الاحتياطية</b>
@@ -1721,8 +1724,8 @@ function founderHTML(){
  <div class="card"><h3>رمز المؤسس الخاص</h3>
  <p class="note">لصموئيل سمعان المؤسس رمز خاص به وحده، لا يظهر للرعاة ولا للأعضاء ولا يُرسل مع أي دعوة.</p>
  <div class="sub">رقم تعريف المؤسس: ${esc(registry&&registry.founder?registry.founder.code:'')}</div>
- <label>رمز المؤسس الحالي<input id="founderCurPin" type="password" maxlength="30" autocomplete="current-password"></label>
- <label>رمز المؤسس الجديد<input id="founderNewPin" type="password" maxlength="30" autocomplete="new-password"></label>
+ <label>رمز المؤسس الحالي<input id="founderCurPin" type="password" maxlength="30" autocomplete="off"></label>
+ <label>رمز المؤسس الجديد<input id="founderNewPin" type="password" maxlength="30" autocomplete="off"></label>
  <p class="err" id="founderPinErr" role="alert"></p><p class="note" id="founderPinOk" role="status" style="font-weight:700"></p>
  <button class="primary" id="changeFounderPinBtn">تغيير رمز المؤسس الخاص</button></div>
  ${themeHTML()}
@@ -1872,7 +1875,7 @@ function loginHTML(role){
  return `<div class="auth">${authHeaderHTML()}
  <h2>تسجيل الدخول</h2><p class="note">ادخل رقم تعريفك ورمزك فقط، مؤسسًا كنت أو راعيًا أو عضوًا؛ الخادم يعرف صفة حسابك.</p>
  <label>رقم التعريف<input id="loginCode" inputmode="numeric" autocomplete="username" maxlength="20"></label>
- <label>الرمز<input id="loginPin" type="password" autocomplete="current-password" maxlength="64"></label>
+ <label>الرمز<input id="loginPin" type="password" autocomplete="off" maxlength="64"></label>
  ${linkChurch?'':`<details><summary>خيارات إضافية</summary><label>رمز الكنيسة (للعضو فقط إن لم يكن الرابط خاصًا بكنيستك)<input id="loginChurchCode" autocomplete="off" maxlength="20" placeholder="مثال: CH-XXXXX"></label></details>`}
  <p class="err" id="authErr" role="alert">${esc(authError)}</p><button class="primary" id="loginBtn">تسجيل الدخول</button>${backupHTML('a')}</div>`;
 }
@@ -1880,7 +1883,7 @@ function setupHTML(){return `<div class="auth"><button class="back gateBack" id=
 <h2>أول خطوة: إنشاء حساب المؤسس</h2><p class="note">المؤسس هو الأخ صموئيل سمعان وحده. منه وحده تصدر الكنائس ودعوات رعائها، وبيانات كل كنيسة تُغلق عليه بعد تسليمها لراعيها.</p>
 <label>اسم المؤسس<input id="pName" maxlength="60" value="صموئيل سمعان" readonly></label>
 <label>رقم تعريف المؤسس<input id="pCode" inputmode="numeric" maxlength="20"></label>
-<label>رمز المؤسس (8 خانات على الأقل)<input id="pPin" type="password" maxlength="64" autocomplete="new-password"></label>
+<label>رمز المؤسس (8 خانات على الأقل)<input id="pPin" type="password" maxlength="64" autocomplete="off"></label>
 <p class="err" id="authErr" role="alert">${esc(authError)}</p><button class="primary" id="setupBtn">إنشاء حساب المؤسس</button>${backupHTML('a')}</div>`}
 function setupLinkHTML(){
  return `<div class="auth">${authHeaderHTML()}<h2>روابط الإعداد لم تعد تعمل</h2>
@@ -2247,8 +2250,8 @@ function settingsHTML(){
  <button class="primary" id="exportPdfBtn">تصدير الخدمات والخدام PDF</button></div>`:''}
  ${themeHTML()}
  <div class="card"><h3>تغيير الرمز الشخصي</h3>
- <label>الرمز الحالي<input id="curPin" type="password" maxlength="30" autocomplete="current-password"></label>
- <label>الرمز الجديد<input id="newPin" type="password" maxlength="30" autocomplete="new-password"></label>
+ <label>الرمز الحالي<input id="curPin" type="password" maxlength="30" autocomplete="off"></label>
+ <label>الرمز الجديد<input id="newPin" type="password" maxlength="30" autocomplete="off"></label>
  <p class="err" id="pinErr" role="alert"></p><p class="note" id="pinOk" role="status" style="font-weight:700"></p>
  <button class="primary" id="changePinBtn">تغيير الرمز</button></div>
  ${standalone?'<p class="note">التطبيق مثبّت على هذا الجهاز.</p>':`<button class="primary" id="installBtn">تثبيت التطبيق على الشاشة الرئيسية</button><p class="note" id="installNote"></p>`}
