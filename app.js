@@ -1394,6 +1394,7 @@ function presenceHTML(x){
 }
 function onlineCount(){return db.members.filter(isOnline).length}
 function logoHTML(size,cls){return `<img class="churchLogo ${cls||''}" src="icon.svg" width="${size}" height="${size}" alt="صليب">`}
+function authHeaderHTML(){return `<div class="brand authBrand">${logoHTML(84,'authLogo')}<div><div class="title">عند قدمي يسوع</div><div class="sub">للكنائس</div><div class="versionStamp">${versionStamp()}</div></div></div>`}
 function monthRows(month){
  if(!db.schedule.months[month])db.schedule.months[month]=sundays(month).map(date=>({date:date,assignments:Object.fromEntries(ROLES.map(r=>[r,''])),responses:{},_u:null}));
  return db.schedule.months[month];
@@ -2721,12 +2722,23 @@ async function heartbeat(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncFromRemote();heartbeat()}});
 window.addEventListener('online',()=>{syncFromRemote();retryPendingPush(false).then(()=>processSyncedPushRequests(true)).then(r=>{if(r&&r.sent)render(true)})});
+function bootFallbackHTML(){
+ return '<div class="auth"><h1>عند قدمي يسوع</h1><p class="err" role="alert">تعذّر فتح شاشة الدخول الآن. تحقق من الاتصال ثم أعد المحاولة.</p><button class="primary" onclick="location.reload()">إعادة المحاولة</button></div>';
+}
 async function initApp(){
  const appEl=document.getElementById('app');
  if(appEl)appEl.innerHTML='<div class="auth"><h1>عند قدمي يسوع</h1><p class="note">جارٍ تجهيز الحماية…</p></div>';
+ // حارس بدء التشغيل: لا تعليق أبدًا — إن بقيت شاشة التجهيز أكثر من 6 ثوانٍ
+ // لأي سبب، تظهر رسالة عربية واضحة مع زر إعادة محاولة.
+ setTimeout(()=>{
+  const el=document.getElementById('app');
+  if(el&&el.innerHTML.indexOf('جارٍ تجهيز الحماية')>=0)el.innerHTML=bootFallbackHTML();
+ },6000);
+ try{
  // مسح أي أسرار قديمة على الجهاز: رموز دخول واضحة ومفاتيح إرسال سابقة
  try{[SESSION_KEY,FOUNDER_KEY,PUSH_KEY_STORAGE].concat(PUSH_KEY_LEGACY)
   .forEach(k=>localStorage.removeItem(k))}catch(e){}
+ render(); // شاشة الدخول فورًا، قبل أي انتظار خادمي
  await migrateDbPins(db);
  db.session=null;sessionCred=null;founderSession=false;founderCred=null;
  persist();
@@ -2789,5 +2801,12 @@ async function initApp(){
   if(pushState==='subscribed'&&me())tagPushSubscription().then(r=>{if(r&&r.ok&&!r.cached)render(true)});
  },15000);
  setInterval(heartbeat,20000);
+ }catch(e){
+  // أي خطأ عند بدء التشغيل: شاشة دخول أو رسالة واضحة، لا تعليق أبدًا
+  try{render()}catch(e2){
+   const el=document.getElementById('app');
+   if(el)el.innerHTML=bootFallbackHTML();
+  }
+ }
 }
 initApp();
