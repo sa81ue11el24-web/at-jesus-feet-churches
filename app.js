@@ -2201,8 +2201,10 @@ function memberFormHTML(id){
  <p class="note">حدّد صفة الشخص الذي يخدم معك. بعد الحفظ تقدر إصدار رمز مؤقت له من عندك وإرسال دعوته باسم كنيستك، ومن صفته «راعٍ» يتمتع بصلاحياتك الأساسية نفسها.</p>
  <label>الاسم<input id="mName" maxlength="60" value="${x?esc(x.name):''}"></label>
  <label>رقم التعريف<input id="mCode" inputmode="numeric" maxlength="20" value="${x?esc(x.code):''}"></label>
- <label>الصفة<select id="mTitle">${['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].map(t=>`<option value="${t}" ${(x&&x.title===t)||(!x&&t==='عضو خادم')?'selected':''}>${t}</option>`).join('')}<option value="__custom" ${x&&x.title&&!['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].includes(x.title)?'selected':''}>صفة أخرى…</option></select></label>
- <label id="mTitleCustomWrap" style="display:${x&&x.title&&!['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].includes(x.title)?'block':'none'}">الصفة الأخرى<input id="mTitleCustom" maxlength="40" value="${x&&x.title&&!['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].includes(x.title)?esc(x.title):''}"></label>
+ <h3>الصفة</h3>
+ <div class="row" id="mTitleRow">${['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].map(t=>`<button type="button" class="small mTitleBtn" data-title="${t}" style="${(x&&x.title===t)||(!x&&t==='عضو خادم')?'background:var(--brand);color:#fff;font-weight:700':''}">${t}</button>`).join('')}</div>
+ <label>أو صفة أخرى<input id="mTitleCustom" maxlength="40" placeholder="اكتب الصفة إن لم تكن أعلاه" value="${x&&x.title&&!['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].includes(x.title)?esc(x.title):''}"></label>
+ <input type="hidden" id="mTitle" value="${x&&x.title?esc(x.title):'عضو خادم'}">
  <p class="note">من تختار صفته «راعٍ» يتمتع بصلاحيات الراعي الأساسية نفسها داخل كنيستك.</p>
  <h3>الخدمات</h3>
  ${servicesList().map(s=>`<label class="check"><input type="checkbox" class="mSvc" value="${esc(s)}" ${(x&&x.services.includes(s))||s===preset?'checked':''}> ${esc(s)}</label>`).join('')}
@@ -2354,7 +2356,7 @@ function bind(cur){
   search.oninput=applySearch;applySearch();
  }
  bindMemberInvite();
- const mt=document.getElementById('mTitle');if(mt)mt.onchange=()=>{const w=document.getElementById('mTitleCustomWrap');if(w)w.style.display=mt.value==='__custom'?'block':'none'};
+ document.querySelectorAll('.mTitleBtn').forEach(b=>b.onclick=()=>{document.getElementById('mTitle').value=b.dataset.title;document.getElementById('mTitleCustom').value='';document.querySelectorAll('.mTitleBtn').forEach(o=>{o.style.background=o===b?'var(--brand)':'';o.style.color=o===b?'#fff':'';o.style.fontWeight=o===b?'700':''})});
  const add=document.getElementById('addMember');if(add)add.onclick=()=>nav('memberForm',{});
  const addSvc=document.getElementById('addToService');if(addSvc)addSvc.onclick=()=>nav('memberForm',{presetService:cur.name});
  document.querySelectorAll('[data-invite]').forEach(el=>el.onclick=()=>guard('invite'+el.dataset.invite,el,async()=>{
@@ -2382,7 +2384,7 @@ function bind(cur){
  }));
  const saveM=document.getElementById('saveMember');
  if(saveM)saveM.onclick=()=>guard('saveMember',saveM,async()=>{
-  const name=document.getElementById('mName').value.trim(),code=document.getElementById('mCode').value.trim();const titleSel=document.getElementById('mTitle').value;const title=titleSel==='__custom'?(document.getElementById('mTitleCustom').value.trim()||'عضو خادم'):titleSel;const isPastorTitle=title==='راعٍ';
+  const name=document.getElementById('mName').value.trim(),code=document.getElementById('mCode').value.trim();const title=document.getElementById('mTitleCustom').value.trim()||document.getElementById('mTitle').value||'عضو خادم';const isPastorTitle=title==='راعٍ';
   const services=Array.from(document.querySelectorAll('.mSvc:checked')).map(c=>c.value);
   const err=document.getElementById('formErr');
   if(!name||!code){err.textContent='املأ الاسم ورقم التعريف.';toast(err.textContent,'err');return}
