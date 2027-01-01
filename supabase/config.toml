@@ -8,3 +8,5 @@ verify_jwt = false
 
 [functions.fund-gateway]
 verify_jwt = false
+# fund deploy trigger 2027-01-01
+
