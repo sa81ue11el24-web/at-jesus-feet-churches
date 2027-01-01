@@ -414,7 +414,7 @@ function normalize(d){
  if(out.session&&typeof out.session==='object')delete out.session.pin; // لا رمز جلسة محفوظ أبدًا
  const svcNames=out.services.map(x=>x.name);
  if(!Array.isArray(out.members))out.members=[];
- out.members=out.members.filter(x=>x&&x.id).map(x=>Object.assign({services:[],role:'member',joinedAt:null,lastLogin:null,lastSeen:null,presenceAt:null,notifSeenAt:null,_u:null},x,{role:'member',services:Array.isArray(x.services)?x.services.filter(s=>svcNames.includes(s)):[]}));
+ out.members=out.members.filter(x=>x&&x.id).map(x=>Object.assign({services:[],role:'member',joinedAt:null,lastLogin:null,lastSeen:null,presenceAt:null,notifSeenAt:null,_u:null},x,{role:(x.isPastor||x.title==='راعٍ')?'pastor':'member',title:x.title||'عضو خادم',isPastor:!!(x.isPastor||x.title==='راعٍ'),services:Array.isArray(x.services)?x.services.filter(s=>svcNames.includes(s)):[]}));
  if(!Array.isArray(out.notifications))out.notifications=[];
  out.notifications=out.notifications.filter(n=>n&&n.id).map(n=>Object.assign({target:'الكل',targetPersonId:null,text:'',at:null,_u:null,replies:[]},n,{replies:Array.isArray(n.replies)?n.replies.filter(r=>r&&r.id):[]}));
  if(!Array.isArray(out.gallery))out.gallery=[];
@@ -1332,8 +1332,10 @@ async function guard(key,btn,fn){
 function me(){
  if(!db.session||!sessionCred)return null;
  if(db.session.type==='pastor'){
-  if(sessionCred.role!=='pastor'||!db.pastor||String(db.pastor.code)!==String(sessionCred.code))return null;
-  return db.pastor;
+  if(sessionCred.role!=='pastor')return null;
+  if(db.pastor&&String(db.pastor.code)===String(sessionCred.code))return db.pastor;
+  const co=db.members.find(x=>String(x.code)===String(sessionCred.code)&&(x.isPastor||x.title==='راعٍ'));
+  return co||null;
  }
  const m=db.members.find(x=>x.id===db.session.id);
  if(!m||sessionCred.role!=='member'||String(m.code)!==String(sessionCred.code))return null;
@@ -2150,7 +2152,7 @@ function notificationsHTML(){
   <button class="danger small" data-del-notif="${esc(n.id)}" aria-label="حذف الإشعار">حذف</button></span>`:''}</div>`;
  }).join(''):'<p class="empty">لا إشعارات بعد.</p>'}`;
 }
-function roleBadge(x){return '<span class="badge">الصفة: عضو خادم</span>'}
+function roleBadge(x){return '<span class="badge'+((x.isPastor||x.title==='راعٍ')?' gold':'')+'">الصفة: '+esc(x.title||'عضو خادم')+'</span>'}
 let pendingMemberInvite=null; // دعوة العضو بالرمز المؤقت من راعيه، بالذاكرة فقط
 async function requestMemberInvite(x){
  const res=await gateway({action:'pastor-issue-member-temp-code',memberId:x.id,code:x.code});
@@ -2196,9 +2198,12 @@ function memberFormHTML(id){
  if(id&&!x)return `${backBtn()}<p class="empty">هذا العضو لم يعد موجودًا.</p>`;
  const preset=stack[stack.length-1].presetService;
  return `${backBtn()}<h2>${x?'تعديل عضو خادم':'إضافة عضو خادم'}</h2>
- <p class="note">الصفة: عضو خادم — يدخل من بوابة العضو. لا يقدر الراعي إعطاء صفة راعٍ لغيره؛ ذلك من الأخ صموئيل سمعان وحده. بعد الحفظ تقدر إصدار رمز مؤقت للعضو من عندك وإرسال دعوته باسم كنيستك.</p>
+ <p class="note">حدّد صفة الشخص الذي يخدم معك. بعد الحفظ تقدر إصدار رمز مؤقت له من عندك وإرسال دعوته باسم كنيستك، ومن صفته «راعٍ» يتمتع بصلاحياتك الأساسية نفسها.</p>
  <label>الاسم<input id="mName" maxlength="60" value="${x?esc(x.name):''}"></label>
  <label>رقم التعريف<input id="mCode" inputmode="numeric" maxlength="20" value="${x?esc(x.code):''}"></label>
+ <label>الصفة<select id="mTitle">${['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].map(t=>`<option value="${t}" ${(x&&x.title===t)||(!x&&t==='عضو خادم')?'selected':''}>${t}</option>`).join('')}<option value="__custom" ${x&&x.title&&!['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].includes(x.title)?'selected':''}>صفة أخرى…</option></select></label>
+ <label id="mTitleCustomWrap" style="display:${x&&x.title&&!['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].includes(x.title)?'block':'none'}">الصفة الأخرى<input id="mTitleCustom" maxlength="40" value="${x&&x.title&&!['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].includes(x.title)?esc(x.title):''}"></label>
+ <p class="note">من تختار صفته «راعٍ» يتمتع بصلاحيات الراعي الأساسية نفسها داخل كنيستك.</p>
  <h3>الخدمات</h3>
  ${servicesList().map(s=>`<label class="check"><input type="checkbox" class="mSvc" value="${esc(s)}" ${(x&&x.services.includes(s))||s===preset?'checked':''}> ${esc(s)}</label>`).join('')}
  <p class="err" id="formErr" role="alert"></p><button class="primary" id="saveMember">حفظ</button>`;
@@ -2349,6 +2354,7 @@ function bind(cur){
   search.oninput=applySearch;applySearch();
  }
  bindMemberInvite();
+ const mt=document.getElementById('mTitle');if(mt)mt.onchange=()=>{const w=document.getElementById('mTitleCustomWrap');if(w)w.style.display=mt.value==='__custom'?'block':'none'};
  const add=document.getElementById('addMember');if(add)add.onclick=()=>nav('memberForm',{});
  const addSvc=document.getElementById('addToService');if(addSvc)addSvc.onclick=()=>nav('memberForm',{presetService:cur.name});
  document.querySelectorAll('[data-invite]').forEach(el=>el.onclick=()=>guard('invite'+el.dataset.invite,el,async()=>{
@@ -2376,7 +2382,7 @@ function bind(cur){
  }));
  const saveM=document.getElementById('saveMember');
  if(saveM)saveM.onclick=()=>guard('saveMember',saveM,async()=>{
-  const name=document.getElementById('mName').value.trim(),code=document.getElementById('mCode').value.trim();
+  const name=document.getElementById('mName').value.trim(),code=document.getElementById('mCode').value.trim();const titleSel=document.getElementById('mTitle').value;const title=titleSel==='__custom'?(document.getElementById('mTitleCustom').value.trim()||'عضو خادم'):titleSel;const isPastorTitle=title==='راعٍ';
   const services=Array.from(document.querySelectorAll('.mSvc:checked')).map(c=>c.value);
   const err=document.getElementById('formErr');
   if(!name||!code){err.textContent='املأ الاسم ورقم التعريف.';toast(err.textContent,'err');return}
@@ -2387,15 +2393,15 @@ function bind(cur){
   if(cur.id){
    const x=db.members.find(m=>m.id===cur.id);
    if(!x){toast('هذا الشخص لم يعد موجودًا.','err');back();return}
-   Object.assign(x,{name:name,code:code,role:'member',services:services,_u:nowISO()});
+   Object.assign(x,{name:name,code:code,title:title,isPastor:isPastorTitle,role:isPastorTitle?'pastor':'member',services:services,_u:nowISO()});
   }else{
    memberId=uid();
-   db.members.push({id:memberId,name:name,code:code,role:'member',services:services,joinedAt:null,lastLogin:null,lastSeen:null,presenceAt:null,notifSeenAt:null,_u:nowISO()});
+   db.members.push({id:memberId,name:name,code:code,title:title,isPastor:isPastorTitle,role:isPastorTitle?'pastor':'member',services:services,joinedAt:null,lastLogin:null,lastSeen:null,presenceAt:null,notifSeenAt:null,_u:nowISO()});
   }
-  const ok=await saveAndReport(saveM,isNew?'تمت إضافة العضو الخادم. جهّز طلب رمزه من المؤسس الآن.':'تم حفظ تعديل العضو.');
+  const ok=await saveAndReport(saveM,isNew?'تمت إضافة الشخص. أصدر رمزه المؤقت الآن.':'تم حفظ تعديل العضو.');
   if(isNew&&ok){
    const person=db.members.find(m=>m.id===memberId);
-   if(person&&await requestMemberInvite(person))toast('انسخ طلب الرمز الظاهر الآن وأرسله إلى المؤسس.');
+   if(person&&await requestMemberInvite(person))toast('انسخ الدعوة الظاهرة الآن وأرسلها إليه.');
   }
   back();
  });
