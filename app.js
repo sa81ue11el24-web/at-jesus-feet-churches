@@ -1447,7 +1447,7 @@ function respBadge(resp){
 /* ---------- الرسم ---------- */
 function captureInputs(){
  const vals={};
- document.querySelectorAll('#app input[id],#app select[id],#app textarea[id]').forEach(el=>{if(el.type!=='file'&&el.type!=='password')vals[el.id]=el.value});
+ document.querySelectorAll('#app input[id],#app select[id],#app textarea[id]').forEach(el=>{if(el.type!=='file')vals[el.id]=el.value});
  document.querySelectorAll('#app input.mSvc').forEach(el=>{vals['svc:'+el.value]=el.checked});
  document.querySelectorAll('#app input[type=radio][name]:checked').forEach(el=>{vals['radio:'+el.name]=el.value});
  if(vals.pCode&&!vals.loginCode)vals.loginCode=vals.pCode;
@@ -1460,7 +1460,7 @@ function restoreInputs(saved){
  if(!saved)return;
  const vals=saved.vals;
  document.querySelectorAll('#app input[id],#app select[id],#app textarea[id]').forEach(el=>{
-  if(el.type!=='file'&&el.type!=='password'&&vals[el.id]!==undefined&&vals[el.id]!==''){try{el.value=vals[el.id]}catch(e){}}
+  if(el.type!=='file'&&vals[el.id]!==undefined&&vals[el.id]!==''){try{el.value=vals[el.id]}catch(e){}}
  });
  document.querySelectorAll('#app input.mSvc').forEach(el=>{if(vals['svc:'+el.value]!==undefined)el.checked=vals['svc:'+el.value]});
  document.querySelectorAll('#app input[type=radio][name]').forEach(el=>{if(vals['radio:'+el.name]!==undefined)el.checked=el.value===vals['radio:'+el.name]});
