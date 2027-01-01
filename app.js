@@ -1723,7 +1723,7 @@ function founderHTML(){
  <div class="sub">رقم تعريف المؤسس: ${esc(registry&&registry.founder?registry.founder.code:'')}</div>
  <label>رمز المؤسس الحالي<input id="founderCurPin" type="password" maxlength="30" autocomplete="current-password"></label>
  <label>رمز المؤسس الجديد<input id="founderNewPin" type="password" maxlength="30" autocomplete="new-password"></label>
- <p class="err" id="founderPinErr" role="alert"></p>
+ <p class="err" id="founderPinErr" role="alert"></p><p class="note" id="founderPinOk" role="status" style="font-weight:700"></p>
  <button class="primary" id="changeFounderPinBtn">تغيير رمز المؤسس الخاص</button></div>
  ${themeHTML()}
  <button class="danger" id="founderLogoutBtn">تسجيل خروج المؤسس</button>`;
@@ -1773,11 +1773,14 @@ function bindFounder(){
  const changeFounderPin=document.getElementById('changeFounderPinBtn');
  if(changeFounderPin)changeFounderPin.onclick=()=>guard('changeFounderPin',changeFounderPin,async()=>{
   const cur=document.getElementById('founderCurPin').value,next=document.getElementById('founderNewPin').value;
-  const err=document.getElementById('founderPinErr');
+  const err=document.getElementById('founderPinErr'),ok=document.getElementById('founderPinOk');
+  err.textContent='';if(ok)ok.textContent='';
   if(next.length<8){err.textContent='رمز المؤسس الجديد قصير، اختر 8 خانات على الأقل.';return}
   const res=await gateway({action:'change-pin',currentPin:normDigits(cur),newPin:normDigits(next)});
   if(!res.ok){err.textContent=res.detail||'تعذّر تغيير الرمز.';return}
-  render();toast('تم تغيير رمز المؤسس الخاص بك وحدك.');
+  document.getElementById('founderCurPin').value='';document.getElementById('founderNewPin').value='';
+  if(ok)ok.textContent='✅ تم تغيير الرمز بنجاح';
+  toast('تم تغيير الرمز بنجاح');
  });
  const add=document.getElementById('addChurchBtn');
  if(add)add.onclick=()=>guard('addChurch',add,async()=>{
@@ -2246,7 +2249,7 @@ function settingsHTML(){
  <div class="card"><h3>تغيير الرمز الشخصي</h3>
  <label>الرمز الحالي<input id="curPin" type="password" maxlength="30" autocomplete="current-password"></label>
  <label>الرمز الجديد<input id="newPin" type="password" maxlength="30" autocomplete="new-password"></label>
- <p class="err" id="pinErr" role="alert"></p>
+ <p class="err" id="pinErr" role="alert"></p><p class="note" id="pinOk" role="status" style="font-weight:700"></p>
  <button class="primary" id="changePinBtn">تغيير الرمز</button></div>
  ${standalone?'<p class="note">التطبيق مثبّت على هذا الجهاز.</p>':`<button class="primary" id="installBtn">تثبيت التطبيق على الشاشة الرئيسية</button><p class="note" id="installNote"></p>`}
  <p class="note">جلستك تبقى مسجلة على هذا الجهاز عند إعادة فتح التطبيق، ولا تنتهي إلا بهذا الزر الذي يلغيها من الخادم فورًا.</p><button class="danger" id="logoutBtn">تسجيل خروج</button>`;
@@ -2668,11 +2671,14 @@ function bind(cur){
  const changePin=document.getElementById('changePinBtn');
  if(changePin)changePin.onclick=()=>guard('changePin',changePin,async()=>{
   const curPin=normDigits(document.getElementById('curPin').value),newPin=normDigits(document.getElementById('newPin').value);
-  const perr=document.getElementById('pinErr');
+  const perr=document.getElementById('pinErr'),pok=document.getElementById('pinOk');
+  perr.textContent='';if(pok)pok.textContent='';
   if(newPin.length<8){perr.textContent='الرمز الجديد قصير، اختر 8 خانات على الأقل.';return}
   const res=await gateway({action:'change-pin',currentPin:curPin,newPin:newPin});
   if(!res.ok){perr.textContent=res.detail||'تعذّر تغيير الرمز.';return}
-  toast('تم تغيير الرمز بنجاح. ادخل به من الآن.');render();
+  document.getElementById('curPin').value='';document.getElementById('newPin').value='';
+  if(pok)pok.textContent='✅ تم تغيير الرمز بنجاح';
+  toast('تم تغيير الرمز بنجاح');
  });
  const inst=document.getElementById('installBtn');
  if(inst)inst.onclick=async()=>{
