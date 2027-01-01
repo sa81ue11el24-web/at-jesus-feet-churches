@@ -4,7 +4,7 @@
    appVersionCode رقم الإصدار الداخلي (الإصدار ١ ثابت حتى يخبر جابر)،
    وعند بناء APK يختم build.sh الرقمين في النسخة المغلّفة. */
 window.AJF_CONFIG = {
-  apiBase: 'https://ucswynbqdrugqgumtgrr.supabase.co/functions/v1/ajf-churches-gateway',
+  apiBase: 'https://dgbguujgomwswydljypd.supabase.co/functions/v1/ajf-churches-gateway',
   appVersionCode: 1,
   appVersionName: '1',
   versionUrl: 'version.json'

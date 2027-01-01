@@ -1,6 +1,6 @@
 // عامل خدمة النسخة المحمية: يخزّن واجهة التطبيق فقط، لا بيانات ولا جلسات.
-const C = 'ajf-churches-secure-v3';
-const ASSETS = ['.', 'index.html', 'styles.css?v=1', 'config.js?v=1', 'core.js?v=1',
+const C = 'ajf-churches-secure-v4';
+const ASSETS = ['.', 'index.html', 'styles.css?v=1', 'config.js?v=2', 'core.js?v=1',
   'app.js?v=3', 'manifest.webmanifest', 'version.json',
   'icon.svg', 'icon.svg', 'icon.svg',
   'icon.svg', 'icon.svg', 'icon.svg',
