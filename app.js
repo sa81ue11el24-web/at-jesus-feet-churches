@@ -1738,7 +1738,7 @@ function pastorInviteText(c,tempCode,tempCodeExpiresAt){
  'رابط كنيستك الخاص:',churchLink(c),'',
  'بيانات دخولك:',
  'رقم التعريف: '+c.code,
- 'الرمز المؤقت: '+tempCode,
+ 'الرمز المؤقت: \u2066'+tempCode+'\u2069',
  'مهلة الرمز المؤقت: حتى '+fmtExpiry(tempCodeExpiresAt)+' (72 ساعة من الإصدار)','',
  'كيف تدخل أول مرة؟',
  '١. افتح رابط كنيستك الخاص أعلاه.',
