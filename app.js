@@ -1531,7 +1531,7 @@ function searchHTML(){
  ${r.gallery.length?`<h3>صور وجداول</h3>${r.gallery.map(g=>`<div class="card"><b>${esc(g.title)}</b><div class="sub">${fmtDate(g.at)}</div></div>`).join('')}`:''}`;
 }
 /* بيان حماية ظاهر للرعاة والمستخدمين في بوابة الدخول وشاشاته، بصياغة صادقة بلا مبالغة */
-function securityStatementHTML(){return '<div class="card securityStatement" role="note"><b>🔒 محمي بموجب شفرة ورموز</b><p class="note">لا يدخل أحد إلا برمز مؤقت حرفي من المؤسس صموئيل سمعان وحده، يدخل به مرة واحدة ثم يعيّن رمزه الشخصي بنفسه فيموت المؤقت ولا يعمل ثانية. الرموز محفوظة مجزّأة على الخادم لا نصًا واضحًا ولا على جهازك، وبيانات كل كنيسة منفصلة عن غيرها ومغلقة حتى على المؤسس بعد تسليمها، ولا تُقرأ ولا تُكتب إلا بجلسة صحيحة عبر وسيط الحماية، والتنزيل محمي بعد الدخول. الراعي يشارك كنيسته فقط ولا يصدر رمزًا ولا يمرّر التطبيق لكنيسة أخرى. حافظ على رمزك ولا تشاركه مع أحد.</p></div>'}
+function securityStatementHTML(){return '<div class="card securityStatement" role="note"><b>🔒 محمي بموجب شفرة ورموز</b><p class="note">لا يدخل راعٍ إلا برمز مؤقت حرفي من المؤسس صموئيل سمعان، ولا يدخل عضو إلا برمز مؤقت من راعي كنيسته، يدخل به مرة واحدة ثم يعيّن رمزه الشخصي بنفسه فيموت المؤقت ولا يعمل ثانية. الرموز محفوظة مجزّأة على الخادم لا نصًا واضحًا ولا على جهازك، وبيانات كل كنيسة منفصلة عن غيرها ومغلقة حتى على المؤسس بعد تسليمها، ولا تُقرأ ولا تُكتب إلا بجلسة صحيحة عبر وسيط الحماية، والتنزيل محمي بعد الدخول. الراعي يصدر الرمز المؤقت لأعضاء كنيسته فقط باسمها ورابطها، ولا يمرّر التطبيق لكنيسة أخرى. حافظ على رمزك ولا تشاركه مع أحد.</p></div>'}
 function fmtExpiry(iso){try{return new Date(iso).toLocaleString('ar',{dateStyle:'full',timeStyle:'short'})}catch(e){return iso||''}}
 function mustSetPinHTML(){
  const info=mustSetPinInfo||{};const acc=info.account||{};
@@ -1714,13 +1714,7 @@ function founderHTML(){
  <div class="row"><button class="primary" id="saveChurchEditBtn">حفظ البيانات الوصفية</button>
  <button class="small" id="cancelChurchEditBtn">إلغاء</button></div></div>`:''}
  </div>`).join('')||'<p class="empty">لا كنائس بعد.</p>'}
- <div class="card"><h3>إصدار رمز مؤقت لعضو خادم</h3>
- <p class="note">إصدار الرموز لك وحدك؛ الراعي لا يصدر رمزًا لأحد. اختر الكنيسة واكتب رقم تعريف العضو كما أضافه راعيه، وسيظهر الرمز المؤقت مرة واحدة في رسالة جاهزة. العضو يدخل به مرة واحدة ثم يعيّن رمزه الشخصي بنفسه فيموت المؤقت.</p>
- <label>الكنيسة<select id="memberTempChurch">${churches.map(c=>`<option value="${esc(c.id)}">${esc(c.churchName)} — ${esc(c.city)}</option>`).join('')}</select></label>
- <label>رقم تعريف العضو<input id="memberTempCode" inputmode="numeric" maxlength="20"></label>
- <p class="err" id="memberTempErr" role="alert"></p>
- <button class="primary" id="issueMemberTempBtn">إصدار الرمز المؤقت للعضو</button></div>
- ${backupHTML('f')}
+  ${backupHTML('f')}
  <div class="card"><h3>رمز المؤسس الخاص</h3>
  <p class="note">لصموئيل سمعان المؤسس رمز خاص به وحده، لا يظهر للرعاة ولا للأعضاء ولا يُرسل مع أي دعوة.</p>
  <div class="sub">رقم تعريف المؤسس: ${esc(registry&&registry.founder?registry.founder.code:'')}</div>
@@ -1756,7 +1750,7 @@ function memberTempText(c,res){
  'الرمز المؤقت الحرفي: '+res.tempCode,
  'مهلة الرمز المؤقت: حتى '+fmtExpiry(res.tempCodeExpiresAt)+' (72 ساعة من الإصدار)','',
  'ادخل برقم تعريفك والرمز المؤقت مرة واحدة، وسيطلب منك التطبيق فورًا تعيين رمزك الشخصي بنفسك قبل أي بيانات؛ بعدها يموت الرمز المؤقت ولن يعمل ثانية. اختر رمزًا من 8 خانات على الأقل لا يعرفه غيرك، وفعّل الإشعارات الفورية من داخل التطبيق بعد الدخول.',
- 'الرمز المؤقت ورمزك الشخصي خاصان بك وحدك، لا تشاركهما مع أحد. إن نسيت رمزك اطلب رمزًا مؤقتًا جديدًا من المؤسس صموئيل سمعان بواسطة راعيك.'].join(NL);
+ 'الرمز المؤقت ورمزك الشخصي خاصان بك وحدك، لا تشاركهما مع أحد. إن نسيت رمزك اطلب رمزًا مؤقتًا جديدًا من راعيك.'].join(NL);
 }
 async function copyText(text,okMsg){
  try{
@@ -1811,18 +1805,6 @@ function bindFounder(){
   pendingPastorInvite={churchId:c.id,text:pastorInviteText(res.church,res.tempCode,res.tempCodeExpiresAt)};
   render();toast('أُصدر الرمز المؤقت. انسخ رسالة الراعي بالرمز المؤقت الآن؛ تظهر مرة واحدة فقط.');
  }));
- const issueMemberTemp=document.getElementById('issueMemberTempBtn');
- if(issueMemberTemp)issueMemberTemp.onclick=()=>guard('issueMemberTemp',issueMemberTemp,async()=>{
-  const churchId=document.getElementById('memberTempChurch').value;
-  const code=normDigits(document.getElementById('memberTempCode').value.trim());
-  const err=document.getElementById('memberTempErr');
-  if(!churchId||!code){err.textContent='اختر الكنيسة واكتب رقم تعريف العضو.';return}
-  if(!confirm('إصدار رمز مؤقت للعضو رقم '+code+'؟ سيلغي أي رمز مؤقت سابق له وكل جلساته، ويظهر مرة واحدة وينتهي بعد 72 ساعة.'))return;
-  const res=await gateway({action:'founder-issue-temp-code',churchId:churchId,role:'member',code:code});
-  if(!res.ok){err.textContent=res.detail||'تعذّر إصدار الرمز المؤقت.';return}
-  pendingPastorInvite={churchId:churchId,text:memberTempText(res.church,res)};
-  render();toast('أُصدر الرمز المؤقت للعضو. انسخ الرسالة الآن؛ تظهر مرة واحدة فقط.');
- });
  document.querySelectorAll('[data-ch-edit]').forEach(el=>el.onclick=()=>{editChurchId=editChurchId===el.dataset.chEdit?null:el.dataset.chEdit;render()});
  const cancelEdit=document.getElementById('cancelChurchEditBtn');
  if(cancelEdit)cancelEdit.onclick=()=>{editChurchId=null;render()};
@@ -2154,36 +2136,32 @@ function notificationsHTML(){
  }).join(''):'<p class="empty">لا إشعارات بعد.</p>'}`;
 }
 function roleBadge(x){return '<span class="badge">الصفة: عضو خادم</span>'}
-let pendingMemberInvite=null; // طلب رمز مؤقت من المؤسس، بالذاكرة فقط
-function memberCodeRequestText(x){
- const NL=String.fromCharCode(10);
- return ['أخ صموئيل، أطلب إصدار رمز مؤقت حرفي لعضو خادم في كنيستي، فإصدار الرموز لك وحدك.','',
- 'الكنيسة: '+churchName()+(churchPlace()?' ('+churchPlace()+')':''),
- 'اسم العضو: '+x.name,
- 'رقم تعريف العضو: '+x.code,
- x.services&&x.services.length?'خدماته: '+x.services.join('، '):'','',
- 'العضو مضاف داخل التطبيق. أصدر له الرمز المؤقت من عندك وأرسله إليه، فيدخل به مرة واحدة ثم يعيّن رمزه الشخصي بنفسه.'].filter(Boolean).join(NL);
+let pendingMemberInvite=null; // دعوة العضو بالرمز المؤقت من راعيه، بالذاكرة فقط
+async function requestMemberInvite(x){
+ const res=await gateway({action:'pastor-issue-member-temp-code',memberId:x.id,code:x.code});
+ if(!res.ok){toast(res.detail||'تعذّر إصدار الرمز المؤقت للعضو.','err');return false}
+ pendingMemberInvite={memberId:x.id,name:x.name,text:memberTempText(res.church,res)};
+ toast('أُصدر الرمز المؤقت للعضو. انسخ الدعوة الآن؛ تظهر مرة واحدة فقط.');
+ return true;
 }
-function showMemberInvite(x){pendingMemberInvite={memberId:x.id,name:x.name,text:memberCodeRequestText(x)}}
-async function requestMemberInvite(x){showMemberInvite(x);return true}
 function memberInviteHTML(){
  if(!pendingMemberInvite)return '';
- return `<div class="card gold-bg"><h3>طلب رمز مؤقت لـ${esc(pendingMemberInvite.name)} من المؤسس</h3>
- <p class="note">أنت لا تصدر رمزًا لأحد؛ إصدار الرموز للمؤسس صموئيل سمعان وحده. انسخ هذا الطلب أو شاركه معه، وهو يصدر الرمز المؤقت الحرفي للعضو ويرسله إليه.</p>
+ return `<div class="card gold-bg"><h3>دعوة ${esc(pendingMemberInvite.name)} إلى كنيستك</h3>
+ <p class="note">الرمز المؤقت يظهر مرة واحدة فقط وينتهي بعد 72 ساعة. انسخ الدعوة أو شاركها مع العضو الآن؛ يدخل مرة واحدة ثم يعيّن رمزه الشخصي بنفسه.</p>
  <textarea id="pendingMemberInviteText" rows="16" readonly>${esc(pendingMemberInvite.text)}</textarea>
- <div class="row"><button class="primary" id="copyMemberInviteBtn">نسخ طلب الرمز</button><button id="shareMemberInviteBtn">مشاركة الطلب</button><button class="danger small" id="closeMemberInviteBtn">أغلقها نهائيًا</button></div></div>`;
+ <div class="row"><button class="primary" id="copyMemberInviteBtn">نسخ الدعوة</button><button id="shareMemberInviteBtn">مشاركة الدعوة</button><button class="danger small" id="closeMemberInviteBtn">أغلقها نهائيًا</button></div></div>`;
 }
 function bindMemberInvite(){
  const copy=document.getElementById('copyMemberInviteBtn');
- if(copy)copy.onclick=()=>{if(pendingMemberInvite)copyText(pendingMemberInvite.text,'نُسخ طلب الرمز، الصقه وأرسله إلى المؤسس صموئيل سمعان.')};
+ if(copy)copy.onclick=()=>{if(pendingMemberInvite)copyText(pendingMemberInvite.text,'نُسخت الدعوة، الصقها وأرسلها إلى العضو الآن؛ لن تظهر مجددًا.')};
  const share=document.getElementById('shareMemberInviteBtn');
  if(share)share.onclick=async()=>{
   if(!pendingMemberInvite)return;
   if(navigator.share){try{await navigator.share({title:'دعوة إلى تطبيق عند قدمي يسوع',text:pendingMemberInvite.text});return}catch(e){if(e&&e.name==='AbortError')return}}
-  copyText(pendingMemberInvite.text,'نُسخ طلب الرمز، الصقه وأرسله إلى المؤسس صموئيل سمعان.');
+  copyText(pendingMemberInvite.text,'نُسخت الدعوة، الصقها وأرسلها إلى العضو الآن؛ لن تظهر مجددًا.');
  };
  const close=document.getElementById('closeMemberInviteBtn');
- if(close)close.onclick=()=>{pendingMemberInvite=null;render();toast('أُغلق طلب الرمز.')};
+ if(close)close.onclick=()=>{pendingMemberInvite=null;render();toast('أُغلقت الدعوة نهائيًا؛ الرمز المؤقت لا يظهر بعد الآن، وأصدر جديدًا عند الحاجة.')};
 }
 function searchBoxHTML(){return `<label>بحث بالاسم<input id="searchInput" placeholder="اكتب اسم العضو…" autocomplete="off"></label>`}
 let notifyMemberId=null;
@@ -2191,19 +2169,19 @@ function membersHTML(){
  return `<h2>الأعضاء (${db.members.length})</h2>${memberInviteHTML()}<p class="note"><span class="presence online"><span class="dot"></span>متصل الآن: ${onlineCount()}</span></p>
  ${db.pastor?`<div class="card"><div class="row"><b>${esc(db.pastor.name)}</b><span class="badge gold">الصفة: راعٍ</span></div><div class="sub">${presenceHTML(db.pastor)}</div><div class="sub">رقم التعريف: ${esc(db.pastor.code)}</div></div>`:''}
  ${db.members.length>5?searchBoxHTML():''}
- <button class="primary" id="addMember">إضافة عضو خادم</button><p class="note">تقدر تضيف أعضاء خادمين فقط؛ صفة الراعي من الأخ صموئيل سمعان وحده، ورمزك تغيّره بنفسك من الإعدادات. إصدار الرموز للمؤسس صموئيل سمعان وحده: عند إضافة عضو أو الضغط على «طلب رمز من المؤسس» بجانب اسمه يظهر هنا طلب جاهز ترسله إلى المؤسس، وهو يصدر للعضو رمزًا مؤقتًا حرفيًا يدخل به مرة واحدة ثم يعيّن رمزه الشخصي بنفسه. لا يقدر الراعي إصدار رمز لأحد ولا تمرير التطبيق لكنيسة أخرى؛ الكنيسة الثانية تأخذ التطبيق باسمها من المؤسس فقط.</p>
+ <button class="primary" id="addMember">إضافة عضو خادم</button><p class="note">تقدر تضيف أعضاء خادمين فقط؛ صفة الراعي من الأخ صموئيل سمعان وحده، ورمزك تغيّره بنفسك من الإعدادات. أنت تصدر الرمز المؤقت لأعضاء كنيستك فقط: عند إضافة عضو أو الضغط على «إصدار رمز مؤقت» بجانب اسمه تظهر دعوة جاهزة باسم كنيستك ورابطها الخاص ترسلها إليه، فيدخل مرة واحدة ثم يعيّن رمزه الشخصي بنفسه. لا تقدر إعطاء التطبيق لكنيسة أخرى؛ الكنيسة الثانية تأخذ التطبيق باسمها من المؤسس فقط.</p>
  ${db.members.map(x=>`<div class="card searchable" data-name="${esc(x.name)}"><div class="row"><b>${esc(x.name)}</b><span>${roleBadge(x)} <span class="badge ${x.joinedAt?'green':'gray'}">${x.joinedAt?'منضم':'لم ينضم بعد'}</span></span></div>
  <div class="sub">${presenceHTML(x)}</div>
  <div class="sub">رقم التعريف: ${esc(x.code)} · الرمز: يختاره العضو بنفسه ولا يظهر للراعي</div>
  <div class="sub">الخدمات: ${x.services.length?x.services.map(esc).join('، '):'—'}</div>
- <div class="row"><button class="small" data-notify-member="${esc(x.id)}">إرسال إشعار</button><button class="small" data-invite="${esc(x.id)}">طلب رمز من المؤسس</button><button class="small" data-edit="${esc(x.id)}">تعديل</button><button class="danger small" data-del="${esc(x.id)}" aria-label="حذف ${esc(x.name)}">حذف</button></div>${notifyMemberId===x.id?`<div class="replyBox"><input id="notifyText-${esc(x.id)}" maxlength="500" placeholder="نص الإشعار إلى ${esc(x.name)}…"><button class="small primary" data-send-member-notif="${esc(x.id)}">إرسال</button><button class="small" data-cancel-member-notif="1">إلغاء</button></div><p class="note">إشعار خاص لا يراه إلا أنت و${esc(x.name)}، ويقدر يردّ عليه وردّه يظهر لك فقط.</p>`:' '}</div>`).join('')||'<p class="empty">لا أعضاء بعد.</p>'}`;
+ <div class="row"><button class="small" data-notify-member="${esc(x.id)}">إرسال إشعار</button><button class="small" data-invite="${esc(x.id)}">إصدار رمز مؤقت</button><button class="small" data-edit="${esc(x.id)}">تعديل</button><button class="danger small" data-del="${esc(x.id)}" aria-label="حذف ${esc(x.name)}">حذف</button></div>${notifyMemberId===x.id?`<div class="replyBox"><input id="notifyText-${esc(x.id)}" maxlength="500" placeholder="نص الإشعار إلى ${esc(x.name)}…"><button class="small primary" data-send-member-notif="${esc(x.id)}">إرسال</button><button class="small" data-cancel-member-notif="1">إلغاء</button></div><p class="note">إشعار خاص لا يراه إلا أنت و${esc(x.name)}، ويقدر يردّ عليه وردّه يظهر لك فقط.</p>`:' '}</div>`).join('')||'<p class="empty">لا أعضاء بعد.</p>'}`;
 }
 function memberFormHTML(id){
  const x=id?db.members.find(m=>m.id===id):null;
  if(id&&!x)return `${backBtn()}<p class="empty">هذا العضو لم يعد موجودًا.</p>`;
  const preset=stack[stack.length-1].presetService;
  return `${backBtn()}<h2>${x?'تعديل عضو خادم':'إضافة عضو خادم'}</h2>
- <p class="note">الصفة: عضو خادم — يدخل من بوابة العضو. لا يقدر الراعي إعطاء صفة راعٍ لغيره؛ ذلك من الأخ صموئيل سمعان وحده. بعد الحفظ يظهر طلب رمز جاهز ترسله إلى المؤسس، فهو وحده يصدر للعضو رمزًا مؤقتًا حرفيًا.</p>
+ <p class="note">الصفة: عضو خادم — يدخل من بوابة العضو. لا يقدر الراعي إعطاء صفة راعٍ لغيره؛ ذلك من الأخ صموئيل سمعان وحده. بعد الحفظ تقدر إصدار رمز مؤقت للعضو من عندك وإرسال دعوته باسم كنيستك.</p>
  <label>الاسم<input id="mName" maxlength="60" value="${x?esc(x.name):''}"></label>
  <label>رقم التعريف<input id="mCode" inputmode="numeric" maxlength="20" value="${x?esc(x.code):''}"></label>
  <h3>الخدمات</h3>
@@ -2246,7 +2224,7 @@ function settingsHTML(){
  <div class="sub">رابط كنيستك الخاص: <span dir="ltr">${esc(currentChurchLink())}</span></div>
  <p class="note">شارك رابط كنيستك فقط مع أعضاء فريق خدمتك، لا الرابط العام؛ فهو يفتح على اسم كنيستك وحدها.</p>
  <div class="row"><button class="small" id="shareChurchLinkBtn">مشاركة رابط الكنيسة</button><button class="small" id="copyChurchLinkBtn">نسخ رابط الكنيسة</button></div>
- <p class="note">بيانات الكنيسة الوصفية يحددها الأخ صموئيل سمعان عند تفعيلها، ولا تُغيَّر من هنا؛ لكن بيانات كنيستك الداخلية مغلقة عليه بعد التسليم، ورمزك تغيّره بنفسك من قسم «تغيير الرمز الشخصي» أدناه فلا يقدر رؤيته ولا إعادة ضبطه. لطلب رمز مؤقت لعضو، أو تعديل البيانات الوصفية، أو تطبيق لكنيسة أخرى تواصل معه من قسم «تواصل معنا»؛ فإصدار الرموز له وحده وأنت تشارك كنيستك فقط.</p>
+ <p class="note">بيانات الكنيسة الوصفية يحددها الأخ صموئيل سمعان عند تفعيلها، ولا تُغيَّر من هنا؛ لكن بيانات كنيستك الداخلية مغلقة عليه بعد التسليم، ورمزك تغيّره بنفسك من قسم «تغيير الرمز الشخصي» أدناه فلا يقدر رؤيته ولا إعادة ضبطه. أعضاء كنيستك تصدر لهم الرمز المؤقت أنت من قسم الأعضاء؛ ولتعديل البيانات الوصفية أو تطبيق لكنيسة أخرى تواصل مع المؤسس من قسم «تواصل معنا»، فالكنيسة الثانية تأخذ التطبيق باسمها منه فقط.</p>
  <button class="primary" id="exportPdfBtn">تصدير الخدمات والخدام PDF</button></div>`:''}
  ${themeHTML()}
  <div class="card"><h3>تغيير الرمز الشخصي</h3>
@@ -2361,7 +2339,7 @@ function bind(cur){
  document.querySelectorAll('[data-invite]').forEach(el=>el.onclick=()=>guard('invite'+el.dataset.invite,el,async()=>{
   const x=db.members.find(m=>m.id===el.dataset.invite);
   if(!x)return;
-  if(!confirm('تجهيز طلب رمز مؤقت لـ«'+x.name+'» من المؤسس؟ أنت لا تصدر الرمز؛ المؤسس وحده يصدره.'))return;
+  if(!confirm('إصدار رمز مؤقت لـ«'+x.name+'» من عندك؟ سيلغي أي رمز مؤقت سابق له وكل جلساته، ويظهر مرة واحدة وينتهي بعد 72 ساعة.'))return;
   await syncFromRemote();
   const x2=db.members.find(m=>m.id===el.dataset.invite);
   if(!x2){toast('هذا العضو لم يعد موجودًا.','err');render();return}
