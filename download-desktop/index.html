@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>عند قدمي يسوع — تنزيل التطبيق</title>
+<!--
+  صفحة الرابط القديم بعد النقل إلى النسخة المحمية: تحل محل نسخة المتصفح
+  العامة على نفس الرابط بلا كسره. فيها دخول بالرمز المؤقت الحرفي من المؤسس وتعيين الرمز الشخصي وزر تنزيل
+  واحد فقط: بلا كود التطبيق وبلا أي بيانات. التنزيل محمي بعد الدخول
+  برابط موقّع مؤقت من مخزن خاص، وأحدث إصدار يحل محل ما قبله تمامًا.
+  رابط الكنيسة الخاص (?church=slug) يبقى يعمل ويظهر اسم الكنيسة.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    font-family: system-ui,"Segoe UI",Tahoma,Arial,sans-serif; background:#090705; color:#f3ead2; padding:20px; }
+  .card { width:100%; max-width:440px; background:#14100a; border:1px solid #c9a227;
+    border-radius:16px; padding:28px 24px; text-align:center; }
+  h1 { font-size:26px; margin:0 0 6px; color:#e8c85a; }
+  .stamp { color:#c9a227; font-size:14px; margin:0 0 14px; }
+  p.sub { margin:0 0 18px; color:#cfc7ab; font-size:15px; line-height:1.8; }
+  label { display:block; text-align:right; font-size:15px; margin:14px 0 6px; }
+  input, select { width:100%; padding:13px; font-size:17px; border-radius:10px;
+    border:1px solid #5a4a22; background:#0d0a06; color:#fff; text-align:center; }
+  button { width:100%; padding:15px; margin-top:18px; font-size:18px; font-weight:bold;
+    border:0; border-radius:10px; background:#c9a227; color:#171106; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:wait; }
+  button.ghost { background:#2a2113; color:#f3ead2; }
+  #msg { min-height:26px; margin-top:16px; font-size:15px; line-height:1.8; }
+  #msg.err { color:#ff9d8a; } #msg.ok { color:#a8e6a1; }
+  #versionInfo { margin-top:14px; font-size:14px; color:#cfc7ab; line-height:1.8; }
+  .hidden { display:none; }
+  .lock { border:1px solid #5a4a22; border-radius:12px; padding:12px; font-size:14px; line-height:1.8; color:#cfc7ab; }
+  .updateBtn { padding:17px; font-size:20px; margin-top:14px; }
+  #updateStatus { min-height:24px; margin-top:8px; font-size:15px; line-height:1.8; color:#e8c85a; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>عند قدمي يسوع</h1>
+  <p class="stamp">الإصدار ٢ · نحو خدمة أفضل · فكرة Samuel Samaan</p>
+  <p class="sub" id="churchLine">نسخة Windows (المتصفح): دخول وتنزيل محمي فقط، وهذا الرابط نفسه باقٍ كما هو.<br>
+  سجّل الدخول برقم تعريفك ورمزك، ثم نزّل أحدث إصدار بضغطة واحدة.<br>
+  الإصدار الجديد يستبدل الإصدارات قبله تمامًا، والتحديث فوق القديم بلا فقدان بيانات.<br>
+  طلب التطبيق يتم من الأخ صموئيل سمعان.</p>
+  <p class="lock">🔒 محمي بشفرة ورموز: الرموز محفوظة على الخادم بصورة مشفّرة لا يمكن قراءتها، وبيانات كل كنيسة مغلقة حتى على المؤسس بعد تسليمها، والتنزيل لا يعمل إلا بعد الدخول.</p>
+
+  <button id="updateBtn" type="button" class="updateBtn">تحديث إلى أحدث إصدار</button>
+  <p class="sub">إذا الصفحة قديمة أو ما عم تتجدّد عندك، اضغط هذا الزر: بيمسح النسخة القديمة من المتصفح وبيحمّل أحدث إصدار من جديد، وروابطك الخاصة بتضل متل ما هي.</p>
+  <div id="updateStatus" role="status"></div>
+
+  <section id="setupBox" class="hidden">
+    <p class="sub" id="setupWelcome"></p>
+    <label for="setupPin">اختر رمزك بنفسك (8 خانات على الأقل)</label>
+    <input id="setupPin" type="password" autocomplete="new-password">
+    <label for="setupPin2">اكتب الرمز نفسه مرة ثانية</label>
+    <input id="setupPin2" type="password" autocomplete="new-password">
+    <button id="setupBtn" type="button">حفظ رمزي</button>
+    <button id="setupBackBtn" type="button" class="ghost">رجوع لشاشة الدخول</button>
+    <p class="sub">بعد الحفظ يموت الرمز المؤقت ولن يعمل ثانية، وتدخل من الآن برقم تعريفك ورمزك الشخصي فقط.</p>
+  </section>
+
+  <section id="loginBox">
+    <label for="code">رقم التعريف</label>
+    <input id="code" autocomplete="username">
+    <label for="pin">الرمز</label>
+    <input id="pin" type="password" autocomplete="current-password">
+    <button id="loginBtn" type="button">تسجيل الدخول</button>
+    <details>
+      <summary>خيارات إضافية (رمز الكنيسة)</summary>
+      <label for="churchCode">رمز الكنيسة (للعضو فقط إن لم يكن الرابط خاصًا بكنيستك)</label>
+      <input id="churchCode" autocomplete="off" placeholder="مثال: CH-XXXXX">
+      <p class="sub">روابط الإعداد لم تعد تعمل؛ الدخول برقم تعريفك والرمز المؤقت الحرفي من المؤسس صموئيل سمعان فقط.</p>
+    </details>
+  </section>
+
+  <section id="downloadBox" class="hidden">
+    <p class="sub" id="welcome"></p>
+    <button id="downloadBtn" type="button">تنزيل أحدث إصدار</button>
+    <button id="logoutBtn" type="button" class="ghost">تسجيل الخروج</button>
+  </section>
+
+  <div id="msg" role="status"></div>
+  <div id="versionInfo"></div>
+</main>
+<script>
+  var GATEWAY_URL = "https://ucswynbqdrugqgumtgrr.supabase.co/functions/v1/ajf-churches-gateway";
+  // إلغاء نسخة المتصفح القديمة المثبّتة على هذا الرابط ومسح مخزنها،
+  // حتى لا تبقى النسخة القديمة شغالة بعد النقل. الرابط نفسه لا ينكسر.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (r) { r.unregister(); });
+    }).catch(function () {});
+  }
+  if (window.caches) {
+    caches.keys().then(function (keys) { keys.forEach(function (k) { caches.delete(k); }); })
+      .catch(function () {});
+  }
+  var sessionToken = null;
+  var slug = new URLSearchParams(location.search).get("church") || "";
+  var msg = document.getElementById("msg");
+  function show(t, cls) { msg.textContent = t; msg.className = cls || ""; }
+  function normDigits(v) {
+    return String(v || "").replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (d) {
+      return String(d.charCodeAt(0) % 16);
+    });
+  }
+  function call(body) {
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+    return fetch(GATEWAY_URL, { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        return r.json().catch(function () {
+          throw new Error("ردّ الخادم غير مفهوم. حاول من جديد.");
+        });
+      })
+      .finally(function () { if (timer) clearTimeout(timer); });
+  }
+  call({ action: "version" }).then(function (v) {
+    if (v && v.ok) document.getElementById("versionInfo").textContent =
+      "أحدث إصدار: الإصدار " + String(v.versionName).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }) +
+      (v.notesAr ? " — " + v.notesAr : "");
+  }).catch(function () {});
+  if (slug) call({ action: "meta", slug: slug }).then(function (res) {
+    if (res && res.ok && res.meta) {
+      document.getElementById("churchLine").textContent =
+        "هذا الرابط خاص بـ" + res.meta.churchName + " فقط. سجّل الدخول برقم تعريفك ورمزك، ثم نزّل أحدث إصدار بضغطة واحدة.";
+      document.getElementById("churchCode").value = res.meta.churchCode || "";
+    }
+  }).catch(function () {});
+  function startMustSetPin(res) {
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("setupWelcome").textContent =
+      "أهلًا " + (res.account.displayName || "") + ". دخلت بالرمز المؤقت من المؤسس، " +
+      "وقبل أي تنزيل عيّن رمزك الشخصي بنفسك الآن. رقم تعريفك: " + res.account.code + ".";
+    document.getElementById("setupBox").classList.remove("hidden");
+    show("عيّن رمزك الشخصي بنفسك أولًا.", "");
+  }
+  (function () {
+    var m = /#setup=/.test(location.hash || "") || /[?&]setup=/.test(location.search || "");
+    if (!m) return;
+    try { history.replaceState(null, "", location.pathname + location.search.replace(/[?&]setup=[^&]*/, "")); } catch (e) {}
+    show("روابط الإعداد لم تعد تعمل. ادخل برقم تعريفك والرمز المؤقت الحرفي من المؤسس صموئيل سمعان.", "err");
+  })();
+/* زر «تحديث إلى أحدث إصدار»: يلغي تسجيل كل Service Workers ويمسح كل
+   Cache Storage ثم يعيد التحميل مع معامل v جديد لتجاوز الكاش، مع
+   الحفاظ على ?church= الخاص بالكنيسة. */
+function extractChurchSlug(raw) {
+  var m = String(raw || '').match(/[#?&]church=([A-Za-z0-9-]+)/);
+  return m ? m[1] : '';
+}
+function freshUrl() {
+  var url;
+  try { url = new URL(location.href); } catch (e) { return location.href; }
+  url.searchParams.set('v', String(Date.now()));
+  return url.toString();
+}
+function swallow(p) { return Promise.resolve(p).catch(function () {}); }
+document.getElementById('updateBtn').addEventListener('click', function () {
+  var btn = this;
+  var st = document.getElementById('updateStatus');
+  btn.disabled = true;
+  st.textContent = 'جارٍ التحديث… عم نمسح النسخة القديمة من المتصفح ونحمّل أحدث إصدار، لحظة بس.';
+  var jobs = [];
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+      jobs.push(swallow(navigator.serviceWorker.getRegistrations().then(function (regs) {
+        return Promise.all(regs.map(function (r) {
+          try { return swallow(r.unregister()); } catch (e) { return Promise.resolve(); }
+        }));
+      })));
+    }
+  } catch (e) {}
+  try {
+    if (window.caches && caches.keys) {
+      jobs.push(swallow(caches.keys().then(function (keys) {
+        return Promise.all(keys.map(function (k) {
+          try { return swallow(caches.delete(k)); } catch (e) { return Promise.resolve(); }
+        }));
+      })));
+    }
+  } catch (e) {}
+  Promise.race([Promise.all(jobs),
+    new Promise(function (r) { setTimeout(r, 5000); })]).then(function () {
+    st.textContent = 'تم مسح النسخة القديمة. عم نعيد تحميل الصفحة هلق بأحدث إصدار…';
+    location.replace(freshUrl());
+  });
+});
+document.getElementById('setupBackBtn').addEventListener('click', function () {
+  var token = sessionToken; sessionToken = null;
+  if (token) call({ action: "logout", sessionToken: token }).catch(function () {});
+  document.getElementById('setupPin').value = '';
+  document.getElementById('setupPin2').value = '';
+  document.getElementById('setupBox').classList.add('hidden');
+  document.getElementById('loginBox').classList.remove('hidden');
+  show('تم تسجيل الخروج. الرمز المؤقت لم يُستهلك بعد، ويبقى صالحًا حتى مهلته أو إصدار جديد من المؤسس.', '');
+});
+
+  document.getElementById("setupBtn").addEventListener("click", function () {
+    var btn = this, pin = normDigits(document.getElementById("setupPin").value),
+        pin2 = normDigits(document.getElementById("setupPin2").value);
+    if (!sessionToken) { show("ادخل أولًا برقم تعريفك والرمز المؤقت من المؤسس.", "err"); return; }
+    if (pin.length < 8) { show("اختر رمزًا من 8 خانات على الأقل.", "err"); return; }
+    if (pin !== pin2) { show("الرمزان غير متطابقين.", "err"); return; }
+    btn.disabled = true; show("جارٍ حفظ رمزك الشخصي…");
+    call({ action: "set-personal-pin", sessionToken: sessionToken, newPin: pin }).then(function (res) {
+      btn.disabled = false;
+      document.getElementById("setupPin").value = ""; document.getElementById("setupPin2").value = "";
+      if (!res.ok) { show(res.messageAr || "تعذّر حفظ الرمز.", "err"); return; }
+      document.getElementById("setupBox").classList.add("hidden");
+      document.getElementById("welcome").textContent =
+        "أهلًا " + (res.account.displayName || "") + ". تم تعيين رمزك الشخصي ومات الرمز المؤقت. اضغط الزر لتنزيل أحدث إصدار.";
+      document.getElementById("downloadBox").classList.remove("hidden");
+      show("تم تعيين رمزك الشخصي، والرمز المؤقت لن يعمل ثانية.", "ok");
+    }).catch(function () { btn.disabled = false; show("تعذّر الاتصال بالخادم. حاول من جديد.", "err"); });
+  });
+  document.getElementById("loginBtn").addEventListener("click", function () {
+    var btn = this,
+        code = normDigits(document.getElementById("code").value.trim()),
+        pin = normDigits(document.getElementById("pin").value),
+        churchCode = normDigits(document.getElementById("churchCode").value.trim()).toUpperCase();
+    if (!code || !pin) { show("اكتب رقم التعريف والرمز أولًا.", "err"); return; }
+    btn.disabled = true; show("جارٍ التحقق…");
+    // دخول موحّد: رقم التعريف والرمز فقط، والخادم يعرف صفة الحساب.
+    var body = { action: "login", code: code, pin: pin,
+      slug: slug || undefined, churchCode: slug ? undefined : (churchCode || undefined) };
+    call(body).then(function (res) {
+      btn.disabled = false;
+      if (!res.ok) { show(res.messageAr || "تعذّر تسجيل الدخول.", "err"); return; }
+      sessionToken = res.sessionToken;
+      document.getElementById("pin").value = "";
+      if (res.mustSetPin) { startMustSetPin(res); return; }
+      document.getElementById("welcome").textContent =
+        "أهلًا " + (res.account.displayName || "") + ". اضغط الزر لتنزيل أحدث إصدار.";
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("downloadBox").classList.remove("hidden");
+      show("تم تسجيل الدخول.", "ok");
+    }).catch(function () { btn.disabled = false; show("تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول من جديد.", "err"); });
+  });
+  document.getElementById("downloadBtn").addEventListener("click", function () {
+    var btn = this;
+    if (!sessionToken) { show("سجّل الدخول أولًا.", "err"); return; }
+    btn.disabled = true; show("جارٍ تجهيز رابط التنزيل…");
+    call({ action: "download-url", sessionToken: sessionToken }).then(function (res) {
+      btn.disabled = false;
+      if (!res.ok) { show(res.messageAr || "تعذّر تجهيز التنزيل.", "err"); return; }
+      show("بدأ التنزيل. ثبّته فوق القديم؛ بياناتك لا تضيع. الرابط صالح لدقائق فقط.", "ok");
+      window.location.href = res.url;
+    }).catch(function () { btn.disabled = false; show("تعذّر الاتصال بالخادم. حاول من جديد.", "err"); });
+  });
+  document.getElementById("logoutBtn").addEventListener("click", function () {
+    var token = sessionToken; sessionToken = null;
+    if (token) call({ action: "logout", sessionToken: token }).catch(function () {});
+    document.getElementById("downloadBox").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+    show("تم تسجيل الخروج وأُلغيت الجلسة من الخادم.", "ok");
+  });
+</script>
+</body>
+</html>
