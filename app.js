@@ -2201,11 +2201,9 @@ function memberFormHTML(id){
  <p class="note">حدّد صفة الشخص الذي يخدم معك. بعد الحفظ تقدر إصدار رمز مؤقت له من عندك وإرسال دعوته باسم كنيستك، ومن صفته «راعٍ» يتمتع بصلاحياتك الأساسية نفسها.</p>
  <label>الاسم<input id="mName" maxlength="60" value="${x?esc(x.name):''}"></label>
  <label>رقم التعريف<input id="mCode" inputmode="numeric" maxlength="20" value="${x?esc(x.code):''}"></label>
- <h3>الصفة</h3>
- <div class="row" id="mTitleRow" style="flex-wrap:wrap;justify-content:flex-start">${['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].map(t=>`<button type="button" class="small mTitleBtn" data-title="${t}" style="${(x&&x.title===t)||(!x&&t==='عضو خادم')?'background:var(--brand);color:#fff;font-weight:700':''}">${t}</button>`).join('')}</div>
- <label>أو صفة أخرى<input id="mTitleCustom" maxlength="40" placeholder="اكتب الصفة إن لم تكن أعلاه" value="${x&&x.title&&!['راعٍ','مساعد الراعي','معلم مدارس أحد','شماس','خادم','عضو خادم'].includes(x.title)?esc(x.title):''}"></label>
- <input type="hidden" id="mTitle" value="${x&&x.title?esc(x.title):'عضو خادم'}">
- <p class="note">من تختار صفته «راعٍ» يتمتع بصلاحيات الراعي الأساسية نفسها داخل كنيستك.</p>
+ <label>الصفة<input id="mTitleCustom" maxlength="40" placeholder="اكتب صفة الشخص الذي يخدم معك" value="${x&&x.title?esc(x.title):''}"></label>
+ <input type="hidden" id="mTitle" value="${x&&x.title?esc(x.title):''}">
+ <p class="note">إن كتبت صفته «راعٍ» يتمتع بصلاحيات الراعي الأساسية نفسها داخل كنيستك.</p>
  <h3>الخدمات</h3>
  ${servicesList().map(s=>`<label class="check"><input type="checkbox" class="mSvc" value="${esc(s)}" ${(x&&x.services.includes(s))||s===preset?'checked':''}> ${esc(s)}</label>`).join('')}
  <p class="err" id="formErr" role="alert"></p><button class="primary" id="saveMember">حفظ</button>`;
