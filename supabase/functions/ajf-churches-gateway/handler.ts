@@ -796,7 +796,7 @@ export function createHandler(deps: GatewayDeps) {
           };
           if (clean.pastor) { clean.pastor.name = church.pastorName; clean.pastor.code = church.pastorCode; }
           if (Array.isArray(clean.members)) {
-            for (const m of clean.members) m.role = "member"; // لا صفة راعٍ من داخل الكنيسة
+            for (const m of clean.members) m.role = (m.isPastor || m.title === "راعٍ") ? "pastor" : "member";
           }
           const saved = await deps.db.saveChurchData(church.id, clean, auth.account.id);
           if (!saved) return fail(req, 500, "server_error", "تعذّر الحفظ على الخادم. حاول من جديد.");
@@ -820,7 +820,7 @@ export function createHandler(deps: GatewayDeps) {
             pastorIssuing ? String(auth.account.churchId || "") : str(body.churchId));
           if (!church) return fail(req, 404, "church-not-found", MSG.churchNotFound);
           if (!church.active) return fail(req, 403, "church-inactive", MSG.churchInactive);
-          const role = pastorIssuing ? "member" : (str(body.role) || "pastor");
+          let role = pastorIssuing ? "member" : (str(body.role) || "pastor");
           if (!pastorIssuing && role !== "pastor") {
             return fail(req, 403, "founder-pastor-only",
               "المؤسس يصدر الرمز للراعي فقط؛ أعضاء الكنيسة يصدر لهم راعيهم.");
@@ -837,6 +837,8 @@ export function createHandler(deps: GatewayDeps) {
               (memberCode && normalizeDigits(String(m.code)) === memberCode));
             if (!member) return fail(req, 404, "member-not-found", MSG.memberNotFound);
             code = normalizeDigits(String(member.code)); displayName = String(member.name);
+            // من حدّده الراعي راعيًا يتمتع بصلاحيات الراعي الأساسية نفسها
+            if (pastorIssuing && (member.isPastor || member.title === "راعٍ")) role = "pastor";
           } else {
             return fail(req, 400, "bad_request", MSG.badRequest);
           }
