@@ -22,13 +22,13 @@ async function loadFounderContact(){
  render(true);
  return founderContactPhone;
 }
-const APP_VERSION=1; // بصمة الإصدار الظاهرة «الإصدار ١» بقرار المستخدم في 2026-12-30 مع الحفاظ على آخر تحديث كاملًا
+const APP_VERSION=3; // بصمة الإصدار الظاهرة «الإصدار ١» بقرار المستخدم في 2026-12-30 مع الحفاظ على آخر تحديث كاملًا
 const APP_MARK='نحو خدمة أفضل · فكرة Samuel Samaan';
 function versionStamp(){return 'الإصدار '+String(APP_VERSION).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])+' · '+APP_MARK}
 function versionFooterHTML(){return `<footer class="versionFooter">${versionStamp()}<br>طلب التطبيق يتم من الأخ صموئيل سمعان</footer>`}
 
 /* ---------- تحديث التطبيق إلى أحدث إصدار ---------- */
-const APP_BUILD=1; // الإصدار ١ ثابت حتى يخبر جابر بتغييره؛ رقم داخلي للفحص فقط
+const APP_BUILD=3; // الإصدار ١ ثابت حتى يخبر جابر بتغييره؛ رقم داخلي للفحص فقط
 const AJF_CFG=(typeof window!=='undefined'&&window.AJF_CONFIG)||{apiBase:'',appVersionCode:1,appVersionName:'1',versionUrl:'version.json'};
 let appUpdateState={phase:'idle',message:'اضغط الزر للتحقق من وجود تحديث جديد.',remoteBuild:null,checkedAt:null,notesAr:'',forced:false};
 let appUpdatePromise=null;
